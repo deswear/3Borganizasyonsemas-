@@ -9,6 +9,47 @@ const PALET = {
   "not-ve-iletisim": { govde: "#d9cbb8", golge: "#463f36", atmosfer: "#e4c27a", isik: "#fff6ec" },
 };
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function svgEl(tag, attrs) {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    el.setAttribute(k, String(v));
+  }
+  return el;
+}
+
+export function createIconSvg(id, px, suffix) {
+  const c = PALET[id];
+  if (!c) return null;
+  const gid = "ik" + id.replace(/[^a-z]/g, "") + (suffix || "");
+  const s = px || 256;
+  const svg = svgEl("svg", {
+    width: s,
+    height: s,
+    viewBox: "0 0 100 100",
+    role: "img",
+    "aria-hidden": "true",
+  });
+  const defs = svgEl("defs", {});
+  const grad = svgEl("radialGradient", { id: gid, cx: "32%", cy: "30%", r: "68%" });
+  [
+    ["0%", c.isik],
+    ["24%", c.govde],
+    ["72%", c.golge],
+    ["100%", "#0b1220"],
+  ].forEach(([offset, color]) => {
+    grad.appendChild(svgEl("stop", { offset, "stop-color": color }));
+  });
+  defs.appendChild(grad);
+  svg.appendChild(defs);
+  svg.appendChild(svgEl("circle", { cx: 50, cy: 50, r: 46, fill: "none", stroke: c.atmosfer, "stroke-width": 1.25, opacity: 0.9 }));
+  svg.appendChild(svgEl("circle", { cx: 50, cy: 50, r: 36, fill: "url(#" + gid + ")" }));
+  svg.appendChild(svgEl("ellipse", { cx: 38, cy: 34, rx: 11, ry: 6.5, fill: "#ffffff", opacity: 0.32 }));
+  svg.appendChild(svgEl("circle", { cx: 50, cy: 50, r: 40.5, fill: "none", stroke: c.atmosfer, "stroke-width": 0.7, opacity: 0.55 }));
+  return svg;
+}
+
 export function iconSvg(id, px) {
   const c = PALET[id];
   if (!c) return "";
