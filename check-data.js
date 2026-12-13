@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // Statik kontrol: node check-data.js
-// v3.2 kadro: 49 bot, 41 aktif, 8 pasif, 4 boş koltuk.
+// v3.2 kadro: 49 bot, 41 aktif, 8 pasif, 4 boş koltuk + v3.3 CSP / SRI / güvenli DOM / i18n.
 const fs = require("fs");
-const path = require("path");
 const crypto = require("crypto");
 const D = JSON.parse(fs.readFileSync("data.json", "utf8"));
 let fail = 0;
@@ -77,7 +76,7 @@ ok(/src="galaxy\.js"/.test(html), "çizim yerel galaxy.js");
 ok(!/\/workspace|file:\/\/|C:\\/.test(html), "index.html içinde mutlak yol yok");
 ok(/fetch\("data\.json"/.test(fs.readFileSync("galaxy.js", "utf8")), "veri göreli yoldan (data.json) okunuyor");
 
-const uiDosya = ["index.html", "galaxy.js", "icons.js", "README.md"];
+const uiDosya = ["index.html", "galaxy.js", "icons.js", "i18n.js", "README.md"];
 const ucD = "3" + "D";
 const eski = "regspawn-org-" + "3d";
 for (const f of uiDosya) {
@@ -95,8 +94,61 @@ for (const line of sums) {
   if (digest !== m[1]) sumFail++;
 }
 ok(sumFail === 0 && sums.length > 5, "vendor sha384 doğrulandı (" + sums.length + " dosya)");
-const gal = crypto.createHash("sha384").update(fs.readFileSync("galaxy.js")).digest("base64");
-ok(html.includes("sha384-" + gal), "galaxy.js SRI dosyayla aynı");
+
+for (const jsDosya of ["galaxy.js", "icons.js", "i18n.js"]) {
+  const d384 = crypto.createHash("sha384").update(fs.readFileSync(jsDosya)).digest("base64");
+  ok(html.includes("sha384-" + d384), jsDosya + " SRI dosyayla aynı");
+}
+
+// v3.3 CSP, güvenli DOM, .nojekyll, Pages URL ve i18n kontrolleri
+ok(fs.existsSync(".nojekyll"), ".nojekyll mevcut");
+const readme = fs.readFileSync("README.md", "utf8");
+const eskiPages = "berkehanbudak1-byte.github.io/regspawn-org-3b";
+const yeniPages = "https://deswear.github.io/3Borganizasyonsemas-/";
+ok(readme.includes(yeniPages) && !readme.includes(eskiPages), "README.md güncel deswear Pages adresini kullanıyor");
+ok(html.includes(yeniPages) && !html.includes(eskiPages), "index.html güncel deswear canonical adresini kullanıyor");
+
+const cspMatch = html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i);
+ok(!!cspMatch, "index.html içinde Content-Security-Policy meta etiketi var");
+const csp = cspMatch ? cspMatch[1] : "";
+ok(
+  csp.includes("default-src 'none'") &&
+  csp.includes("base-uri 'none'") &&
+  csp.includes("form-action 'none'") &&
+  !/unsafe-inline|unsafe-eval/i.test(csp),
+  "CSP katı: default-src/base-uri/form-action 'none', unsafe-inline ve unsafe-eval yok"
+);
+
+const normHtml = html.replace(/\r\n/g, "\n");
+const styleBlocks = [...normHtml.matchAll(/<style>([\s\S]*?)<\/style>/g)];
+const inlineScripts = [...normHtml.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)];
+ok(
+  styleBlocks.length > 0 &&
+  styleBlocks.every((m) => csp.includes("'sha256-" + crypto.createHash("sha256").update(m[1], "utf8").digest("base64") + "'")),
+  "tüm satır içi <style> blokları LF-normalize SHA-256 CSP özetiyle eşleşiyor"
+);
+ok(
+  inlineScripts.length > 0 &&
+  inlineScripts.every((m) => csp.includes("'sha256-" + crypto.createHash("sha256").update(m[1], "utf8").digest("base64") + "'")),
+  "tüm satır içi <script> blokları LF-normalize SHA-256 CSP özetiyle eşleşiyor"
+);
+
+ok(!/\son[a-z]+\s*=/i.test(html), "index.html içinde satır içi on*= olay özniteliği yok");
+ok(!/\sstyle\s*=/i.test(html), "index.html içinde satır içi style= özniteliği yok");
+
+const tehlikeliDom = /\b(innerHTML|outerHTML|insertAdjacentHTML)\b|document\.write\s*\(|\beval\s*\(|new\s+Function\b/;
+for (const kodDosya of ["index.html", "galaxy.js", "icons.js", "i18n.js"]) {
+  const icerik = fs.readFileSync(kodDosya, "utf8");
+  ok(!tehlikeliDom.test(icerik), kodDosya + " içinde innerHTML/outerHTML/eval/new Function yok");
+}
+
+const galText = fs.readFileSync("galaxy.js", "utf8");
+ok(!/\b(LineSegments|LineLoop|LineBasicMaterial|LineDashedMaterial)\b|THREE\.Line\b/.test(galText), "galaxy.js içinde THREE.Line / LineSegments çizimi yok");
+
+const i18nText = fs.readFileSync("i18n.js", "utf8");
+ok(/try\s*\{[\s\S]*?localStorage[\s\S]*?\}\s*catch/.test(i18nText), "i18n.js localStorage erişimi try/catch korumalı");
+ok(i18nText.includes("Hiçbir onay adımı atlanamaz; Validatör ve Berkehan onayı dahil."), "i18n.js Türkçe onay cümlesini birebir koruyor");
+ok(i18nText.includes("No approval step may be bypassed, including Validator and Berkehan sign-off."), "i18n.js İngilizce onay cümlesini içeriyor");
 
 function rasterVar(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -105,7 +157,7 @@ function rasterVar(dir) {
 ok(rasterVar("assets/icons").length === 0, "assets/icons altında raster yok");
 ok(!/webp|image\/png|\.png|\.jpe?g/i.test(fs.readFileSync("icons.js", "utf8")), "ikon üreteci raster istemiyor");
 
-const dosyalar = ["index.html", "galaxy.js", "icons.js", "data.json", "structure.json", "build-data.js", "check-data.js", "runtime_test.py", "README.md"].filter((f) => fs.existsSync(f));
+const dosyalar = ["index.html", "galaxy.js", "icons.js", "i18n.js", "data.json", "structure.json", "build-data.js", "check-data.js", "runtime_test.py", "README.md"].filter((f) => fs.existsSync(f));
 const kalip = {
   "UUID": /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
   "8 karakterlik kimlik": /(?<![#\w])(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{8}\b/i,

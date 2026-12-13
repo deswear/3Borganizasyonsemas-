@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-6W5TGREj/PPahuVm6tO3yJ7SyHHVyFc0mfPYXK7S2M8='; style-src 'self' 'sha256-x6ZaEGSya+ScL6EyLsDqK8hzSCmqRvENjrdvWRGLPTU='; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <title>RegSpawn Dernek + AŞ — 3B Organizasyon Şeması</title>
-<link rel="canonical" href="https://berkehanbudak1-byte.github.io/regspawn-org-3b/">
-<meta property="og:url" content="https://berkehanbudak1-byte.github.io/regspawn-org-3b/">
+<link rel="canonical" href="https://deswear.github.io/3Borganizasyonsemas-/">
+<meta property="og:url" content="https://deswear.github.io/3Borganizasyonsemas-/">
 <style>
   @font-face {
     font-family: "Inter";
@@ -16,14 +17,16 @@
   }
   :root {
     --bg: #070910;
-    --panel: rgba(12, 16, 28, 0.82);
+    --panel: rgba(12, 16, 28, 0.86);
     --kenar: rgba(228, 194, 122, 0.28);
     --yazi: #f4f1ea;
     --soluk: #a8b0c0;
     --altin: #e4c27a;
     --mavi: #8eb4e8;
+    --yesil: #69dfb0;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--yazi); font: 14px/1.45 Inter, "Segoe UI", sans-serif; }
   body {
     background:
@@ -35,42 +38,186 @@
   #sahne canvas { display: block; width: 100%; height: 100%; }
   #etiketler { z-index: 2; pointer-events: none; overflow: hidden; }
   #vinyet { z-index: 1; pointer-events: none; background: radial-gradient(70% 70% at 50% 46%, transparent 55%, rgba(0, 0, 0, 0.45) 100%); }
-  .et { position: absolute; left: 0; top: 0; max-width: 128px; text-align: center; font-size: 12px; font-weight: 560; letter-spacing: 0.01em; color: #f7f4ee; text-shadow: 0 1px 2px #000, 0 0 8px #000; pointer-events: none; }
+  .et {
+    position: absolute; left: 0; top: 0; max-width: 132px; text-align: center;
+    font-size: 12px; font-weight: 560; letter-spacing: 0.01em; color: #f7f4ee;
+    text-shadow: 0 1px 2px #000, 0 0 8px #000; pointer-events: none;
+    transition: opacity 0.2s ease, color 0.2s ease;
+  }
   .et.pasif { opacity: 0.55; font-style: italic; }
   .et.bos { color: #d5dbe8; }
-  .et.sec, .et.uzer { color: #fff; font-weight: 700; }
-  .ikon { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; filter: drop-shadow(0 0 5px rgba(228, 194, 122, 0.35)); }
-  .ikon.sec { filter: drop-shadow(0 0 8px rgba(244, 241, 234, 0.55)); }
-  .ikon svg { width: 100%; height: 100%; display: block; }
-  #hud {
-    position: absolute; z-index: 4; left: 16px; top: 16px; bottom: 16px; width: 320px;
-    overflow: auto; padding: 16px 16px 12px; border-radius: 16px;
-    background: var(--panel); border: 1px solid var(--kenar);
-    backdrop-filter: blur(10px); box-shadow: 0 16px 50px rgba(0, 0, 0, 0.35);
+  .et.sim-aktif { color: #fff7dc; font-weight: 680; text-shadow: 0 0 10px rgba(228, 194, 122, 0.75), 0 1px 2px #000; }
+  .et.soluk-filtre { opacity: 0.12; }
+  .et.sec, .et.uzer { color: #fff; font-weight: 700; opacity: 1; }
+  .ikon {
+    position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer;
+    filter: drop-shadow(0 0 5px rgba(228, 194, 122, 0.35));
+    transition: opacity 0.2s ease, filter 0.2s ease;
   }
-  #hud h1 { font-size: 16px; font-weight: 650; margin: 0 0 4px; letter-spacing: -0.01em; }
-  #altbaslik { color: var(--soluk); font-size: 12px; margin-bottom: 10px; }
-  #sayac { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 12px; }
-  #sayac div { background: rgba(8, 10, 18, 0.65); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 6px 2px; text-align: center; }
+  .ikon.soluk-filtre { opacity: 0.14; }
+  .ikon.sec { filter: drop-shadow(0 0 8px rgba(244, 241, 234, 0.6)); opacity: 1; }
+  .ikon svg { width: 100%; height: 100%; display: block; }
+
+  #hud {
+    position: absolute; z-index: 4; left: 16px; top: 16px; bottom: 16px; width: 334px;
+    overflow: auto; padding: 14px 15px 12px; border-radius: 16px;
+    background: var(--panel); border: 1px solid var(--kenar);
+    backdrop-filter: blur(12px); box-shadow: 0 16px 50px rgba(0, 0, 0, 0.38);
+  }
+  .ust-cubuk {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px;
+  }
+  .ust-dugme {
+    background: rgba(8, 12, 22, 0.78); color: var(--yazi); border: 1px solid var(--kenar);
+    border-radius: 999px; padding: 4px 10px; font: 600 11.5px/1.3 Inter, "Segoe UI", sans-serif;
+    cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .ust-dugme:hover, .ust-dugme.acik { border-color: var(--altin); background: rgba(228, 194, 122, 0.16); }
+  #dilBtn { display: inline-flex; align-items: center; gap: 5px; letter-spacing: 0.04em; }
+  #dilBtn span { color: var(--soluk); }
+  #dilBtn span.aktif { color: var(--altin); font-weight: 750; }
+
+  #hud h1 { font-size: 15.5px; font-weight: 660; margin: 0 0 3px; letter-spacing: -0.01em; }
+  #altbaslik { color: var(--soluk); font-size: 11.5px; margin-bottom: 9px; }
+  #simDurumRozet {
+    margin: 0 0 8px; padding: 3px 9px; border-radius: 8px;
+    background: rgba(105, 223, 176, 0.13); border: 1px solid rgba(105, 223, 176, 0.4);
+    color: var(--yesil); font-size: 11px; font-weight: 650; text-align: center;
+  }
+  #sayac { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 10px; }
+  #sayac div { background: rgba(8, 10, 18, 0.68); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 10px; padding: 6px 2px; text-align: center; }
+  #sayac[data-sim="1"] div { border-color: rgba(105, 223, 176, 0.35); }
   #sayac b { display: block; font-size: 18px; font-weight: 680; font-variant-numeric: tabular-nums; }
   #sayac span { font-size: 10px; color: var(--soluk); }
-  #hud h2 { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soluk); margin: 12px 0 6px; }
-  .lej { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 13px; }
+
+  #aramaKutusu { margin: 0 0 10px; }
+  .arama-satir { position: relative; display: flex; align-items: center; margin-bottom: 7px; }
+  #aramaInput {
+    width: 100%; background: rgba(6, 9, 16, 0.82); color: var(--yazi);
+    border: 1px solid rgba(228, 194, 122, 0.24); border-radius: 10px;
+    padding: 7px 28px 7px 10px; font: 12.5px/1.35 Inter, "Segoe UI", sans-serif;
+    outline: none;
+  }
+  #aramaInput:focus { border-color: var(--altin); box-shadow: 0 0 0 2px rgba(228, 194, 122, 0.16); }
+  #aramaInput::placeholder { color: rgba(168, 176, 192, 0.78); }
+  #aramaTemizle {
+    position: absolute; right: 6px; background: none; border: 0; color: var(--soluk);
+    font-size: 16px; line-height: 1; padding: 2px 5px; cursor: pointer;
+  }
+  #aramaTemizle:hover { color: var(--yazi); }
+  #filtreler { display: flex; flex-wrap: wrap; gap: 5px; }
+  .cip {
+    background: rgba(8, 11, 20, 0.72); color: var(--soluk);
+    border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 999px;
+    padding: 3.5px 8.5px; font: 550 11px/1.3 Inter, "Segoe UI", sans-serif;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .cip:hover { color: var(--yazi); border-color: var(--kenar); }
+  .cip.secili { background: rgba(228, 194, 122, 0.18); color: var(--altin); border-color: var(--altin); font-weight: 650; }
+
+  #aramaSonuc {
+    margin-top: 8px; padding: 7px; border-radius: 10px;
+    background: rgba(6, 9, 16, 0.76); border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .sonuc-baslik { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--soluk); margin-bottom: 5px; }
+  .sonuc-liste { max-height: 148px; overflow: auto; display: flex; flex-direction: column; gap: 3px; }
+  .sonuc-oge {
+    display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-align: left;
+    background: rgba(16, 22, 36, 0.55); color: var(--yazi); border: 1px solid transparent;
+    border-radius: 7px; padding: 5px 8px; font: inherit; cursor: pointer;
+  }
+  .sonuc-oge:hover, .sonuc-oge.secili { border-color: var(--kenar); background: rgba(228, 194, 122, 0.13); }
+  .sonuc-ad { font-size: 12px; font-weight: 600; }
+  .sonuc-meta { font-size: 10.5px; color: var(--soluk); }
+
+  #hud h2 { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soluk); margin: 11px 0 5px; }
+  .lej { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 12.5px; }
   .nokta { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .nokta-yildiz { background: #fff3d4; }
+  .nokta-gezegen { background: #e4c27a; }
+  .nokta-uydu { background: #8eb4e8; }
+  .nokta-pasif { background: #5c5344; }
+  .nokta-dernek { background: #e4c27a; }
+  .nokta-as { background: #8eb4e8; }
+  .nokta-disi { background: #c5cad4; }
   .halka { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid #d5dbe8; flex: none; }
-  #uyari { margin-top: 12px; color: var(--soluk); font-size: 12px; }
+  #uyari { margin-top: 10px; color: var(--soluk); font-size: 11.5px; }
   #onay {
-    margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--kenar);
-    color: var(--altin); font-size: 12.5px; font-weight: 600;
+    margin: 10px 0 0; padding-top: 9px; border-top: 1px solid var(--kenar);
+    color: var(--altin); font-size: 12px; font-weight: 600;
   }
   #lejToggle {
     display: none; margin: 0 0 8px; background: transparent; color: var(--yazi);
     border: 1px solid var(--kenar); border-radius: 999px; padding: 4px 10px; font: inherit; cursor: pointer;
   }
+
+  #simCekmece {
+    position: absolute; z-index: 5; left: 362px; top: 16px; bottom: 16px; width: 348px;
+    overflow: auto; padding: 15px 16px 16px; border-radius: 16px;
+    background: rgba(10, 14, 24, 0.93); border: 1px solid var(--kenar);
+    backdrop-filter: blur(12px); box-shadow: 0 18px 60px rgba(0, 0, 0, 0.48);
+  }
+  .sim-ust { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  #simBaslik { margin: 0; font-size: 15.5px; font-weight: 680; }
+  #simKapat { background: none; border: 0; color: var(--soluk); font-size: 21px; line-height: 1; cursor: pointer; padding: 0 4px; }
+  #simAltBaslik { margin: 4px 0 10px; color: var(--soluk); font-size: 11.5px; }
+  #simSifirlaBtn {
+    width: 100%; margin-bottom: 10px; padding: 7px 10px; border-radius: 10px;
+    background: rgba(228, 194, 122, 0.15); color: var(--altin); border: 1px solid var(--altin);
+    font: 650 12px/1.3 Inter, "Segoe UI", sans-serif; cursor: pointer;
+  }
+  #simSifirlaBtn:disabled { opacity: 0.42; cursor: default; border-color: var(--kenar); color: var(--soluk); background: transparent; }
+
+  .metrik-kart {
+    margin-bottom: 9px; padding: 9px 10px; border-radius: 11px;
+    background: rgba(6, 9, 16, 0.72); border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .metrik-etiket { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--soluk); margin-bottom: 4px; }
+  .metrik-deger-satir { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+  #simKapsamaDeger { font-size: 21px; font-weight: 720; color: var(--yazi); font-variant-numeric: tabular-nums; }
+  #simKapsamaFark { font-size: 11.5px; color: var(--soluk); font-variant-numeric: tabular-nums; }
+  #simKapsamaFark.pozitif { color: var(--yesil); font-weight: 650; }
+  .hat-satir { display: grid; grid-template-columns: 46px 1fr 34px; align-items: center; gap: 6px; font-size: 11px; margin: 3px 0; }
+  .hat-ad { color: var(--soluk); }
+  .hat-oran { text-align: right; color: var(--soluk); font-variant-numeric: tabular-nums; }
+  .hat-svg { width: 100%; height: 6px; display: block; }
+  .cubuk-arka { fill: rgba(255, 255, 255, 0.09); }
+  .cubuk-dolu { fill: #e4c27a; }
+  #simDengeMetin { font-size: 12px; font-weight: 580; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+  .denge-svg { width: 100%; height: 8px; display: block; border-radius: 4px; overflow: hidden; }
+  .denge-dernek { fill: #e4c27a; }
+  .denge-as { fill: #8eb4e8; }
+  #simZincirListe { margin: 4px 0 0; padding-left: 16px; font-size: 11.5px; color: var(--yazi); }
+  #simZincirListe li { margin: 3px 0; }
+  #simZincirListe li.zincir-temel { color: var(--soluk); list-style: none; margin-left: -16px; }
+  #simZincirListe li.zincir-vurgu { color: var(--yesil); font-weight: 600; }
+
+  .sim-grup-baslik { font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--soluk); margin: 11px 0 6px; }
+  .sim-liste { display: flex; flex-direction: column; gap: 5px; }
+  .sim-satir {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 8px; border-radius: 9px; background: rgba(15, 20, 34, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .sim-satir.aktif { border-color: rgba(105, 223, 176, 0.45); background: rgba(18, 36, 34, 0.55); }
+  .sim-odak {
+    display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+    background: none; border: 0; color: var(--yazi); padding: 0; font: inherit; cursor: pointer; min-width: 0;
+  }
+  .sim-odak strong { font-size: 12px; font-weight: 620; }
+  .sim-odak small { font-size: 10.5px; color: var(--soluk); }
+  .sim-anahtar {
+    flex: none; border-radius: 999px; padding: 4px 9px;
+    background: rgba(8, 11, 20, 0.85); color: var(--soluk);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font: 600 11px/1.2 Inter, "Segoe UI", sans-serif; cursor: pointer;
+  }
+  .sim-anahtar.acik { background: rgba(105, 223, 176, 0.2); color: var(--yesil); border-color: var(--yesil); }
+
   #panel {
-    position: absolute; z-index: 5; top: 16px; right: 16px; bottom: 16px; width: min(380px, calc(100% - 360px));
+    position: absolute; z-index: 6; top: 16px; right: 16px; bottom: 16px; width: min(372px, calc(100% - 366px));
     display: none; overflow: auto; padding: 18px 18px 20px; border-radius: 16px;
-    background: rgba(10, 14, 24, 0.92); border: 1px solid var(--kenar);
+    background: rgba(10, 14, 24, 0.93); border: 1px solid var(--kenar);
     box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
   }
   #panel.acik { display: block; }
@@ -80,12 +227,14 @@
   .panel-ikon svg { width: 100%; height: 100%; }
   #panel .rozetler { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
   #panel .r { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--kenar); color: var(--soluk); }
+  #panel .r.r-sim { border-color: var(--yesil); color: var(--yesil); }
   #panel dt { color: var(--soluk); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 12px; }
   #panel dd { margin: 4px 0 0; }
   #panel .hatlar p { margin: 8px 0 0; }
   #hata { position: absolute; z-index: 9; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 28px; background: var(--bg); }
+
   body.mobil #hud {
-    left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: none; padding: 10px 12px 8px;
+    left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 48vh; padding: 10px 12px 8px;
   }
   body.mobil #altbaslik { display: none; }
   body.mobil #hud h1 { font-size: 15px; margin-bottom: 6px; }
@@ -94,34 +243,83 @@
   body.mobil #sayac div { padding: 4px 2px; }
   body.mobil #onay { margin-top: 8px; padding-top: 8px; font-size: 12px; }
   body.mobil #lejToggle { display: inline-block; margin-bottom: 0; }
+  body.mobil #simCekmece {
+    left: 8px; right: 8px; top: 8px; bottom: auto; width: auto; max-height: 48vh;
+  }
   body.mobil #panel.acik {
     left: 8px; right: 8px; top: 8px; bottom: auto; width: auto;
     max-height: calc(100% - var(--dock, 160px) - 20px);
   }
 </style>
+<link rel="modulepreload" href="icons.js" integrity="sha384-qJc0738nZbksOYN4+Qc1NOgEAy+Qn1FYaX9F118nFc7Ee1JngXZp3sRaWjBGksun" crossorigin="anonymous">
+<link rel="modulepreload" href="i18n.js" integrity="sha384-Gk0jj6qtGq/D0y1L1jjFVAvfrVmFQ5zLr70fbUduhDm8Glv0bOfgUzPQOs8m2UnU" crossorigin="anonymous">
 </head>
 <body>
 <div id="sahne"></div>
 <div id="vinyet" aria-hidden="true"></div>
 <div id="etiketler"></div>
 <aside id="hud">
+  <div class="ust-cubuk">
+    <button id="simBtn" class="ust-dugme" type="button" aria-expanded="false" aria-controls="simCekmece">🧪 Simülasyon (What-If)</button>
+    <button id="dilBtn" class="ust-dugme" type="button" data-lang="tr" aria-label="Dili değiştir (TR / EN)"><span id="dilTr" class="aktif">TR</span><span>|</span><span id="dilEn">EN</span></button>
+  </div>
   <h1 id="baslik">RegSpawn Dernek + AŞ</h1>
   <div id="altbaslik">3B organizasyon şeması</div>
-  <div id="sayac" aria-label="Bot sayıları"></div>
+  <div id="simDurumRozet" hidden></div>
+  <div id="sayac" aria-label="Bot sayıları" data-sim="0"></div>
+  <div id="aramaKutusu">
+    <div class="arama-satir">
+      <input id="aramaInput" type="text" autocomplete="off" spellcheck="false" placeholder="Düğüm, şef, görev veya hat ara (/)" aria-label="Gök haritasında ara">
+      <button id="aramaTemizle" type="button" hidden aria-label="Aramayı temizle">×</button>
+    </div>
+    <div id="filtreler" role="group" aria-label="Filtreler"></div>
+    <div id="aramaSonuc" hidden aria-live="polite"></div>
+  </div>
   <button id="lejToggle" type="button" aria-expanded="false" aria-controls="lej">Gösterge</button>
   <div id="lej">
-    <h2>Gök cisimleri</h2>
-    <div class="lej"><span class="nokta" style="background:#fff3d4"></span><span>Yıldız — nihai yetki</span></div>
-    <div class="lej"><span class="nokta" style="background:#e4c27a"></span><span>Gezegen — şef ve koltuk</span></div>
-    <div class="lej"><span class="nokta" style="background:#8eb4e8"></span><span>Uydu — bot</span></div>
-    <div class="lej"><span class="nokta" style="background:#5c5344"></span><span>Soluk — pasif bot</span></div>
-    <div class="lej"><span class="halka"></span><span>Hayalet halka — boş koltuk</span></div>
-    <h2>İki düzen</h2>
+    <h2 id="gokBaslik">Gök cisimleri</h2>
+    <div class="lej"><span class="nokta nokta-yildiz"></span><span id="lejYildizMetin">Yıldız — nihai yetki</span></div>
+    <div class="lej"><span class="nokta nokta-gezegen"></span><span id="lejGezegenMetin">Gezegen — şef ve koltuk</span></div>
+    <div class="lej"><span class="nokta nokta-uydu"></span><span id="lejUyduMetin">Uydu — bot</span></div>
+    <div class="lej"><span class="nokta nokta-pasif"></span><span id="lejPasifMetin">Soluk — pasif bot</span></div>
+    <div class="lej"><span class="halka"></span><span id="lejBosMetin">Hayalet halka — boş koltuk</span></div>
+    <h2 id="ikiDuzenBaslik">İki düzen</h2>
     <div id="lejKatman"></div>
     <p id="uyari"></p>
   </div>
   <p id="onay">Hiçbir onay adımı atlanamaz; Validatör ve Berkehan onayı dahil.</p>
 </aside>
+
+<aside id="simCekmece" hidden aria-live="polite">
+  <div class="sim-ust">
+    <h2 id="simBaslik">🧪 Simülasyon (What-If)</h2>
+    <button id="simKapat" type="button" aria-label="Simülasyon çekmecesini kapat">×</button>
+  </div>
+  <p id="simAltBaslik"></p>
+  <button id="simSifirlaBtn" type="button" disabled>Gerçek Kadroya Dön (Sıfırla)</button>
+  <div class="metrik-kart">
+    <div id="simKapsamaEtiket" class="metrik-etiket">Savunma Hattı Kapsama Skoru (%)</div>
+    <div class="metrik-deger-satir">
+      <strong id="simKapsamaDeger">%84.5</strong>
+      <span id="simKapsamaFark">+0.0 puan</span>
+    </div>
+    <div id="simHatCubuklar"></div>
+  </div>
+  <div class="metrik-kart">
+    <div id="simDengeEtiket" class="metrik-etiket">Dernek / AŞ Operasyonel Denge</div>
+    <div id="simDengeMetin"></div>
+    <div id="simDengeCubuk"></div>
+  </div>
+  <div class="metrik-kart">
+    <div id="simZincirEtiket" class="metrik-etiket">Raporlama Zinciri Etki Özeti</div>
+    <ul id="simZincirListe"></ul>
+  </div>
+  <h3 id="simBosBaslik" class="sim-grup-baslik">Boş Koltuklar (4)</h3>
+  <div id="simBosListe" class="sim-liste"></div>
+  <h3 id="simPasifBaslik" class="sim-grup-baslik">Pasif Botlar (8)</h3>
+  <div id="simPasifListe" class="sim-liste"></div>
+</aside>
+
 <aside id="panel" aria-live="polite"></aside>
 <div id="hata"></div>
 <script type="importmap">
@@ -132,6 +330,6 @@
   }
 }
 </script>
-<script type="module" src="galaxy.js" integrity="sha384-nVehFbKQpPECKnEg8KlogEygMouU4opjzvbWcZzlyA5C97wACtz3tKhto9pLZb+8" crossorigin="anonymous"></script>
+<script type="module" src="galaxy.js" integrity="sha384-xsE6uas1jSVw8PmOkH3Srp7xpdyCnaUgetkE2dIwihCfY9akEvXHoxauqkmlmK7F" crossorigin="anonymous"></script>
 </body>
 </html>
