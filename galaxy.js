@@ -641,7 +641,6 @@ function basla(D) {
     aramaSonucCiz();
   }
 
-  // ---- Arama ve Filtre
   var aramaInput = document.getElementById("aramaInput");
   var aramaTemizle = document.getElementById("aramaTemizle");
   var filtreKutu = document.getElementById("filtreler");
@@ -799,7 +798,6 @@ function basla(D) {
     }
   });
 
-  // ---- What-If Simülasyonu
   var simBtn = document.getElementById("simBtn");
   var simCekmece = document.getElementById("simCekmece");
   var simKapat = document.getElementById("simKapat");
@@ -1059,7 +1057,6 @@ function basla(D) {
   });
   simSifirlaBtn.addEventListener("click", simSifirla);
 
-  // ---- Dil (TR | EN) yönetimi
   var dilBtn = document.getElementById("dilBtn");
   function arayuzMetinleriniUygula() {
     var sozluk = UI[aktifDil];
@@ -1129,7 +1126,6 @@ function basla(D) {
 
   arayuzMetinleriniUygula();
 
-  // ---- Etkileşim
   var down = null;
   renderer.domElement.addEventListener("pointerdown", function (ev) {
     down = { x: ev.clientX, y: ev.clientY };
@@ -1380,28 +1376,6 @@ function basla(D) {
     place();
   }
 
-  function coverage() {
-    var vw = window.innerWidth, vh = window.innerHeight;
-    var els = [document.getElementById("hud"), document.getElementById("panel"), simCekmece].filter(Boolean);
-    var vis = 0, tot = 0, step = 10;
-    for (var y = 4; y < vh; y += step) {
-      for (var x = 4; x < vw; x += step) {
-        tot++;
-        var blocked = false;
-        for (var j = 0; j < els.length; j++) {
-          var el = els[j];
-          if (el.id === "panel" && !el.classList.contains("acik")) continue;
-          if (el.hidden) continue;
-          var r = el.getBoundingClientRect();
-          if (r.width < 2 || r.height < 2) continue;
-          if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) { blocked = true; break; }
-        }
-        if (!blocked) vis++;
-      }
-    }
-    return { oran: vis / tot, vw: vw, vh: vh, hud: document.getElementById("hud").getBoundingClientRect().height };
-  }
-
   function sceneLineCount() {
     var cizgi = 0;
     scene.traverse(function (obj) {
@@ -1412,8 +1386,6 @@ function basla(D) {
 
   resize();
   window.__org = {
-    relationshipLines: 0,
-    edgesDrawn: 0,
     sceneLineCount: sceneLineCount,
     sayac: T,
     gercekSayac: gercekT,
@@ -1438,7 +1410,6 @@ function basla(D) {
         ucusVar: !!fly,
       };
     },
-    coverage: coverage,
     iconFor: function (id) { return (byId[id] && byId[id].icon) || null; },
     starCount: starCount + dustN,
     data: D,
