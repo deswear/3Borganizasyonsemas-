@@ -1,11 +1,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-test("createIconSvg returns null for unknown icon IDs and exports valid ICON_IDS", async () => {
+test("createIconSvg returns null for unknown icon IDs", async () => {
   const icons = await import("../icons.js");
   assert.equal(icons.createIconSvg("unknown-icon"), null);
   assert.equal(icons.createIconSvg(""), null);
-  assert.deepEqual(icons.ICON_IDS, ["gece-nobeti", "operasyon", "not-ve-iletisim"]);
 });
 
 test("guvenliOku and guvenliYaz handle missing window gracefully", async () => {

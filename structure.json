@@ -8,64 +8,37 @@
   },
   "layers": {
     "dernek": {
-      "ad": "Dernek katmanı",
-      "z": 340,
-      "renk": "#f2a33a"
+      "ad": "Dernek katmanı"
     },
     "as": {
-      "ad": "AŞ katmanı",
-      "z": -340,
-      "renk": "#3fa7ff"
+      "ad": "AŞ katmanı"
     },
     "disi": {
-      "ad": "AŞ ve Dernek dışı",
-      "z": 0,
-      "renk": "#8c929c"
+      "ad": "AŞ ve Dernek dışı"
     }
   },
   "lines": {
     "1": {
       "ad": "1. hat",
-      "alt": "Üreticiler · AML Risk",
-      "y": 110,
-      "yMin": -350,
-      "yMax": 270,
-      "renk": "#5ee6a8"
+      "alt": "Üreticiler · AML Risk"
     },
     "2": {
       "ad": "2. hat",
-      "alt": "AML Uyum · Doğrulama, QA",
-      "y": 340,
-      "yMin": 300,
-      "yMax": 395,
-      "renk": "#7cc4ff"
+      "alt": "AML Uyum · Doğrulama, QA"
     },
     "3": {
       "ad": "3. hat",
-      "alt": "Teknik kapı · Validatör",
-      "y": 440,
-      "yMin": 400,
-      "yMax": 495,
-      "renk": "#c5a3ff"
+      "alt": "Teknik kapı · Validatör"
     },
     "4": {
       "ad": "4. hat",
-      "alt": "Güvence kolu",
-      "y": 540,
-      "yMin": 500,
-      "yMax": 595,
-      "renk": "#ff9ecb"
+      "alt": "Güvence kolu"
     },
     "5": {
       "ad": "5. hat",
-      "alt": "Berkehan ve insan organlar",
-      "y": 660,
-      "yMin": 605,
-      "yMax": 800,
-      "renk": "#ffd86b"
+      "alt": "Berkehan ve insan organlar"
     }
   },
-  "rankStep": 100,
   "ranks": [
     [
       "GM",
@@ -90,48 +63,37 @@
   ],
   "branches": {
     "insan": {
-      "ad": "İnsan organlar ve dış güvence",
-      "x": 450
+      "ad": "İnsan organlar ve dış güvence"
     },
     "guvence": {
-      "ad": "Güvence kolu",
-      "x": 0
+      "ad": "Güvence kolu"
     },
     "dernek-kolu": {
-      "ad": "Dernek tarafı",
-      "x": 560
+      "ad": "Dernek tarafı"
     },
     "yonetim": {
-      "ad": "Yönetim (GM)",
-      "x": 0
+      "ad": "Yönetim (GM)"
     },
     "urun": {
-      "ad": "Ürün & Mühendislik (AŞ)",
-      "x": -600
+      "ad": "Ürün & Mühendislik (AŞ)"
     },
     "buyume": {
-      "ad": "Büyüme / içerik üretimi (AŞ)",
-      "x": -200
+      "ad": "Büyüme / içerik üretimi (AŞ)"
     },
     "gelir": {
-      "ad": "Gelir & İş Geliştirme (AŞ)",
-      "x": 200
+      "ad": "Gelir & İş Geliştirme (AŞ)"
     },
     "operasyon": {
-      "ad": "Operasyon & Ofis (ortak hizmet)",
-      "x": 600
+      "ad": "Operasyon & Ofis (ortak hizmet)"
     },
     "kisisel": {
-      "ad": "Kişisel kol (AŞ ve Dernek dışı)",
-      "x": 950
+      "ad": "Kişisel kol (AŞ ve Dernek dışı)"
     },
     "baskan": {
-      "ad": "Dernek başkanı ve hukuki katman",
-      "x": 0
+      "ad": "Dernek başkanı ve hukuki katman"
     },
     "yk": {
-      "ad": "Dernek YK koltukları (hedef 7)",
-      "x": -420
+      "ad": "Dernek YK koltukları (hedef 7)"
     }
   },
   "tablolar": {

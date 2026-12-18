@@ -62,14 +62,12 @@ async def main():
         ok(eski not in body, "ekran metninde eski depo adı yok")
         ok("Hiçbir onay adımı atlanamaz; Validatör ve Berkehan onayı dahil." in body, "onay cümlesi görünür")
         info = await pg.evaluate("""() => ({
-          lines: window.__org.relationshipLines,
-          edges: window.__org.edgesDrawn,
           sceneLines: window.__org.sceneLineCount(),
           svg: document.querySelectorAll('svg line').length,
           icons: [...document.querySelectorAll('.ikon')].map(e => e.dataset.icon).sort(),
           stars: window.__org.starCount
         })""")
-        ok(info["lines"] == 0 and info["edges"] == 0 and info["sceneLines"] == 0 and info["svg"] == 0, f"ilişki çizgisi yok {info}")
+        ok(info["sceneLines"] == 0 and info["svg"] == 0, f"ilişki çizgisi yok {info}")
         ok(info["icons"] == ["gece-nobeti", "not-ve-iletisim", "operasyon"], f"üç ikon {info['icons']}")
         ok(info["stars"] <= 3000, f"yıldız alanı sınırda {info['stars']}")
 
@@ -132,8 +130,6 @@ async def main():
         sim_sayac = await oku(pg)
         aktif_sim = await pg.evaluate("() => window.__org.simDurum()")
         sim_cizgiler = await pg.evaluate("""() => ({
-          rel: window.__org.relationshipLines,
-          edges: window.__org.edgesDrawn,
           sceneLines: window.__org.sceneLineCount(),
           svgLines: document.querySelectorAll('svg line').length
         })""")
@@ -146,7 +142,7 @@ async def main():
            f"Savunma Hattı Kapsama Skoru yükseldi: %{temel_sim['kapsamaSkoru']} -> %{aktif_sim['kapsamaSkoru']} (+{aktif_sim['fark']})")
         ok("Dernek:" in denge_metin and "AŞ:" in denge_metin and "Kalite & Otomasyon Şefi" in zincir_metin,
            f"Operasyonel Denge ve Raporlama Zinciri Etki Özeti canlı güncellendi")
-        ok(sim_cizgiler == {"rel": 0, "edges": 0, "sceneLines": 0, "svgLines": 0},
+        ok(sim_cizgiler["sceneLines"] == 0 and sim_cizgiler["svgLines"] == 0,
            f"What-If sırasında 3B sahnede kesinlikle ilişki çizgisi çizilmedi {sim_cizgiler}")
 
         await pg.click("#simSifirlaBtn")

@@ -248,27 +248,22 @@ const EN_LINES = {
   "1": {
     ad: "1st Line",
     alt: "Producers · AML Risk",
-    kapsam: "Self-check of own output; QC checks inline during production, QR reports 1st-line quality metrics. This line cannot approve its own work.",
   },
   "2": {
     ad: "2nd Line",
     alt: "AML Compliance · Verification, QA",
-    kapsam: "Content, live deploy, and product walkthrough verification. Independent because they do not produce. AML Compliance remains vacant until assigned.",
   },
   "3": {
     ad: "3rd Line",
     alt: "Technical Gate · Validator",
-    kapsam: "Bank-grade internal audit line. Validator sign-off is mandatory prior to merge; writes no code.",
   },
   "4": {
     ad: "4th Line",
     alt: "Assurance Arm",
-    kapsam: "Chief of Quality coordinates 2nd & 3rd lines administratively. Alfred audits organizational and legal design. Device Security audits endpoints & platform.",
   },
   "5": {
     ad: "5th Line",
     alt: "Berkehan & Human Organs",
-    kapsam: "Ultimate sign-off and finding closure. Central authority backed by external human assurance: Supervisory Board, external counsel, certified CPA.",
   },
 };
 

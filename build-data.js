@@ -27,44 +27,37 @@ function table(name) {
   return m[1].split("\n").map((l) => l.trim()).filter(Boolean).map((l) => JSON.parse(l.replace(/,$/, "")));
 }
 
-// ---- düğümler
 const nodes = [];
 const byId = new Map();
 const add = (n) => { if (byId.has(n.id)) throw new Error("Yinelenen id: " + n.id); byId.set(n.id, n); nodes.push(n); };
 const rankOf = (unvan) => { const w = tr(unvan).split(/[\s(]/)[0]; for (const [k, r] of S.ranks) if (tr(k) === w) return r; return 4; };
 
-for (const e of S.ekDugumler) add({ ...e, kaynakta: !e.kaynaktaYok });
-const collapsed = []; // tek düğüme toplanan botlar (kişisel kol)
+for (const e of S.ekDugumler) add({ ...e });
 const stripSeat = (a) => a.replace(/\s*\((planlı, )?boş( koltuk)?\)/i, "").trim();
 for (const [tname, cfg] of Object.entries(S.tablolar)) {
   for (const r of table(tname)) {
     const [unvan, ajanHam, , lod, rapor, gorev] = r; // 3. sütun (kimlik) bilerek atlanır
     const bos = /boş/i.test(unvan) || /\(.*boş.*\)/i.test(ajanHam);
     const ajan = stripSeat(ajanHam).replace(/\s*\(bot\)\s*$/i, "").trim();
-    if (cfg.tekDugum) { collapsed.push({ ad: ajan, tablo: tname, pasif: /pasif/.test(unvan) }); continue; }
     const lodStr = String(lod).trim();
     const lodNum = /^[1-5]/.test(lodStr) ? lodStr[0] : null;
     const yer = (S.yerlesim || {})[ajan] || {};
-    add({
+    const node = {
       id: slug(ajan), ad: ajan, layer: cfg.layer, branch: yer.branch || cfg.branch,
-      tur: bos ? "bos-koltuk" : "bot", kaynakta: true,
-      unvan: unvan.replace(/\s*\(BOŞ KOLTUK\)/, ""), rank: rankOf(unvan), lod: lodNum, yerLod: yer.lod || null, lodMetin: lodStr,
-      pasif: !bos && /pasif/.test(unvan), rezerv: /rezerv/.test(lodStr),
+      tur: bos ? "bos-koltuk" : "bot",
+      unvan: unvan.replace(/\s*\(BOŞ KOLTUK\)/, ""), rank: rankOf(unvan), lod: lodNum,
+      pasif: !bos && /pasif/.test(unvan),
       raporHatti: clean(rapor), gorev: clean(gorev), _rapor: rapor,
-    });
+    };
+    if (yer.lod) node.yerLod = yer.lod;
+    add(node);
   }
 }
 // bot sayıları düğüm üzerinde tutulur; sayfa toplamı çalışma anında data.json'dan hesaplar
 for (const n of nodes) {
   if (n.tur === "bot") n.botlar = { toplam: 1, aktif: n.pasif ? 0 : 1, pasif: n.pasif ? 1 : 0 };
 }
-if (collapsed.length) {
-  const k = byId.get("kisisel");
-  const pas = collapsed.filter((c) => c.pasif).length;
-  k.botlar = { toplam: collapsed.length, aktif: collapsed.length - pas, pasif: pas };
-}
 
-// ---- ad çözümleyici: id, ad ya da takma ad
 const terms = new Map(); // düğüm id -> aranacak ifadeler
 for (const n of nodes) {
   const al = S.aliases[n.ad] || [];
@@ -84,7 +77,6 @@ const resolveOne = (str) => {
   return null;
 };
 
-// ---- bağlantılar
 const links = [];
 const linkIdx = new Map();
 function addLink(kaynak, hedef, tip, rel) {
@@ -110,14 +102,6 @@ for (const n of nodes.filter((x) => x._rapor)) {
   const bilgi = n._rapor.match(/;\s*([^']+)'ye bilgi/);
   if (bilgi) { const t = resolveOne(bilgi[1]); if (t) addLink(n.id, t, "yatay", { tur: "bilgi", etiket: "Yalnızca bilgi" }); }
 }
-// kişisel kolun vekil GMY'si Lumi'ye bağlıdır (tek düğüm)
-if (collapsed.length) {
-  const lumi = byId.get("lumi");
-  const row = table("kisisel").find((r) => /GMY/.test(r[0]));
-  const up = row && resolveOne(row[4]);
-  if (up) { addLink(up, "kisisel", "dikey", { tur: "yetki", etiket: "Rapor hattı (vekil GMY) → " + byId.get(up).ad }); byId.get("kisisel").raporId = up; }
-}
-
 // 2) üretici-denetçi haritası: denetçi -> üretici (dikey)
 const denetim = table("denetim");
 denetim.forEach(([uretici, denetci]) => {
@@ -140,19 +124,15 @@ const hatlarArasi = optionalTable("hatlarArasi").map(([akis, siklik, metin]) => 
 }));
 if (!hatlarArasi.length) warnings.push("Hatlar arası raporlama tablosu yok.");
 
-// Faz 1: yalnızca bu üç botun ikonu kodla çizilir (raster dosya yok)
 const ICON = { "Gece Nöbeti": "gece-nobeti", "Operasyon": "operasyon", "Not ve İletişim": "not-ve-iletisim" };
 for (const n of nodes) if (ICON[n.ad]) n.icon = ICON[n.ad];
 
-// ---- hat tablosu (kapsam metni) ve Lumi'nin ek bilgisi
-const lodRows = table("lod");
-for (const [no, , kapsam] of lodRows) if (S.lines[no]) S.lines[no].kapsam = clean(kapsam);
 if (!byId.has("rex")) warnings.push("Rex koltuğu kaynakta yok.");
 
 for (const n of nodes) delete n._rapor;
 const data = {
   meta: { ...S.meta, uretimTarihi: new Date().toISOString().slice(0, 10), kaynakDosya: "kadro-v3.2" },
-  layers: S.layers, lines: S.lines, branches: S.branches, rankStep: S.rankStep,
+  layers: S.layers, lines: S.lines, branches: S.branches,
   hatlarArasi, nodes, links,
 };
 const json = JSON.stringify(data, null, 1) + "\n";
