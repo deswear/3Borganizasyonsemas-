@@ -104,7 +104,7 @@ for (const jsDosya of ["galaxy.js", "icons.js", "i18n.js"]) {
 ok(fs.existsSync(".nojekyll"), ".nojekyll mevcut");
 const readme = fs.readFileSync("README.md", "utf8");
 const eskiPages = "berkehanbudak1-byte.github.io/regspawn-org-3b";
-const yeniPages = "https://deswear.github.io/3Borganizasyonsemas-/";
+const yeniPages = "https://deswear.github.io/orbital-governance-3d/";
 ok(readme.includes(yeniPages) && !readme.includes(eskiPages), "README.md güncel deswear Pages adresini kullanıyor");
 ok(html.includes(yeniPages) && !html.includes(eskiPages), "index.html güncel deswear canonical adresini kullanıyor");
 

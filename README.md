@@ -58,7 +58,7 @@ python3 -m http.server 8000
 
 Ardından http://localhost:8000/
 
-GitHub Pages adresi: `https://deswear.github.io/3Borganizasyonsemas-/`
+GitHub Pages adresi: `https://deswear.github.io/orbital-governance-3d/`
 
 ## Ekran görüntüleri
 
